@@ -1,7 +1,8 @@
 CREATE OR REPLACE FUNCTION api.add_note(_title text, _content text) RETURNS "text/html" AS $$
   BEGIN
     INSERT INTO api.notes(title, content) VALUES (_title, _content);
-    RETURN 'Note added successfully.' AS result;
+    PERFORM set_config('response.headers', '[{"HX-Redirect": "/rpc/index"}]', true);
+    RETURN '';
   EXCEPTION
     WHEN others THEN
       RAISE NOTICE 'An error occurred: %', SQLERRM;
