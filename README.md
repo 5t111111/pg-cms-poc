@@ -140,3 +140,9 @@ DB の初期化 SQL を再実行したい場合（スキーマ変更の反映な
 ```bash
 docker compose down -v && docker compose up
 ```
+
+## 謝辞
+
+このプロジェクトは以下にインスパイアされて開発しました。
+
+[USE POSTGREST AND HTMX TO BUILD RESTFUL APIS FROM POSTGRESQL DATABASES](https://www.koyeb.com/tutorials/use-postgrest-and-htmx-to-build-restful-apis-from-postgresql-databases)
