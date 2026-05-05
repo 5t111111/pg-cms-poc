@@ -51,11 +51,24 @@ BEGIN
       p.id, p.title, p.created_at,
       u.username,
       ts_rank(p.search_vector, v_tsq) + similarity(p.title, v_query) * 0.3 AS rank,
-      REPLACE(REPLACE(
-        ts_headline('english', COALESCE(p.content, ''), v_tsq,
-          'MaxWords=20, MinWords=10, StartSel=##S##, StopSel=##E##, HighlightAll=false'),
-        '##S##', '<mark class="bg-amber-100 text-amber-900 font-medium px-0.5 rounded">'),
-        '##E##', '</mark>') AS snippet
+      CASE
+        WHEN length(COALESCE(p.content, '')) <= 200
+        THEN
+          REPLACE(REPLACE(
+            ts_headline('english', COALESCE(p.content, ''), v_tsq,
+              'MaxWords=30, StartSel=##S##, StopSel=##E##, HighlightAll=true'),
+            '##S##', '<mark class="bg-amber-100 text-amber-900 font-medium px-0.5 rounded">'),
+            '##E##', '</mark>')
+        ELSE
+          '<span class="text-slate-300">…</span> ' ||
+          REPLACE(REPLACE(REPLACE(
+            ts_headline('english', p.content, v_tsq,
+              'MaxFragments=2, FragmentDelimiter=##D##, MaxWords=12, MinWords=6, StartSel=##S##, StopSel=##E##'),
+            '##S##', '<mark class="bg-amber-100 text-amber-900 font-medium px-0.5 rounded">'),
+            '##E##', '</mark>'),
+            '##D##', ' <span class="text-slate-300">…</span> ') ||
+          ' <span class="text-slate-300">…</span>'
+      END AS snippet
     FROM api.posts p
     LEFT JOIN api.users u ON u.id = p.user_id
     WHERE
