@@ -2,7 +2,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE SCHEMA IF NOT EXISTS api;
 
-CREATE TABLE IF NOT EXISTS api.notes (
+CREATE TABLE IF NOT EXISTS api.posts (
   id SERIAL PRIMARY KEY,
   title VARCHAR(255) NOT NULL CHECK(title <> ''),
   content TEXT,
@@ -23,9 +23,9 @@ CREATE UNLOGGED TABLE IF NOT EXISTS api.sessions (
   expires_at TIMESTAMP NOT NULL
 );
 
-INSERT INTO api.notes (title, content)
+INSERT INTO api.posts (title, content)
 SELECT 'PostgREST', 'Notes from learning PostgREST & HTMX'
-WHERE NOT EXISTS (SELECT 1 FROM api.notes);
+WHERE NOT EXISTS (SELECT 1 FROM api.posts);
 
 INSERT INTO api.users (username, password_hash)
 SELECT 'admin', crypt('admin' || COALESCE(current_setting('app.secret', true), ''), gen_salt('bf', 10))

@@ -32,17 +32,17 @@ docker compose up
 ブラウザまたは curl でアクセスします。
 
 ```bash
-# ノート一覧ページ
+# 投稿一覧ページ
 curl http://localhost:8000/rpc/index
 
-# ノート投稿ページ
+# 投稿作成ページ
 curl http://localhost:8000/rpc/new
 
-# ノート一覧を JSON で取得
-curl http://localhost:8000/notes
+# 投稿一覧を JSON で取得
+curl http://localhost:8000/posts
 
-# ノートを追加
-curl -X POST http://localhost:8000/rpc/add_note \
+# 投稿を追加
+curl -X POST http://localhost:8000/rpc/add_post \
   -H "Content-Type: application/json" \
   -d '{"_title": "タイトル", "_content": "本文"}'
 ```
