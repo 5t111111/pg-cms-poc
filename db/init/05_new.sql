@@ -1,7 +1,7 @@
 CREATE OR REPLACE FUNCTION api.add_post(_title text, _content text) RETURNS "text/html" AS $$
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;
-  INSERT INTO api.posts(title, content) VALUES (_title, _content);
+  INSERT INTO api.posts(title, content, user_id) VALUES (_title, _content, api.current_user_id());
   PERFORM set_config('response.headers', '[{"HX-Redirect": "/rpc/posts"}]', true);
   RETURN '';
 EXCEPTION

@@ -18,6 +18,13 @@ CREATE OR REPLACE FUNCTION api.is_authenticated() RETURNS boolean AS $$
   );
 $$ LANGUAGE sql STABLE;
 
+CREATE OR REPLACE FUNCTION api.current_user_id() RETURNS int AS $$
+  SELECT (value->>'user_id')::int
+  FROM api.sessions
+  WHERE key = api.session_token()
+    AND expires_at > NOW();
+$$ LANGUAGE sql STABLE;
+
 CREATE OR REPLACE FUNCTION api.require_auth() RETURNS boolean AS $$
 BEGIN
   IF NOT api.is_authenticated() THEN

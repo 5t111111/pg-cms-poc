@@ -23,10 +23,12 @@ CREATE UNLOGGED TABLE IF NOT EXISTS api.sessions (
   expires_at TIMESTAMP NOT NULL
 );
 
-INSERT INTO api.posts (title, content)
-SELECT 'PostgREST', 'Notes from learning PostgREST & HTMX'
-WHERE NOT EXISTS (SELECT 1 FROM api.posts);
+ALTER TABLE api.posts ADD COLUMN IF NOT EXISTS user_id INT REFERENCES api.users(id);
 
 INSERT INTO api.users (username, password_hash)
 SELECT 'admin', crypt('admin' || COALESCE(current_setting('app.secret', true), ''), gen_salt('bf', 10))
 WHERE NOT EXISTS (SELECT 1 FROM api.users WHERE username = 'admin');
+
+INSERT INTO api.posts (title, content, user_id)
+SELECT 'PostgREST', 'Notes from learning PostgREST & HTMX', (SELECT id FROM api.users WHERE username = 'admin')
+WHERE NOT EXISTS (SELECT 1 FROM api.posts);

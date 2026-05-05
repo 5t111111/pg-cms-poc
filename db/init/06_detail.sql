@@ -11,19 +11,22 @@ BEGIN
         <article class="max-w-2xl">
           <header class="mb-6">
             <h1 class="text-3xl font-bold text-slate-800 mb-2">%1$s</h1>
-            <p class="text-slate-400 text-sm">Published %2$s</p>
+            <p class="text-slate-400 text-sm">By <span class="font-medium text-slate-500">%2$s</span> &middot; %3$s</p>
           </header>
           <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
-            <div class="prose prose-slate max-w-none text-slate-700 whitespace-pre-wrap leading-relaxed">%3$s</div>
+            <div class="text-slate-700 whitespace-pre-wrap leading-relaxed">%4$s</div>
           </div>
         </article>
       $body$,
       api.sanitize_html(p.title),
+      COALESCE(api.sanitize_html(u.username), '—'),
       to_char(p.created_at, 'YYYY/MM/DD HH24:MI'),
       api.sanitize_html(COALESCE(p.content, ''))
       )
     )
-    FROM api.posts p WHERE p.id = _id),
+    FROM api.posts p
+    LEFT JOIN api.users u ON u.id = p.user_id
+    WHERE p.id = _id),
     api.layout('Not Found', $body$
       <div class="flex flex-col items-center justify-center py-24 text-center">
         <p class="text-6xl font-bold text-slate-200 mb-4">404</p>
