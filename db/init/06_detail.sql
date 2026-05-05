@@ -5,8 +5,9 @@ BEGIN
     (SELECT api.layout(
       p.title,
       FORMAT($body$
-        <div class="mb-6">
+        <div class="flex items-center justify-between mb-6">
           <a href="/rpc/posts" class="text-sm text-slate-500 hover:text-slate-700 transition-colors">← Back to Posts</a>
+          <a href="/rpc/posts_edit?_id=%1$s" class="text-sm font-medium text-indigo-600 hover:text-indigo-800 transition-colors">Edit</a>
         </div>
         <article>
           <header class="mb-6">

@@ -12,6 +12,7 @@ CREATE OR REPLACE FUNCTION api.html_post(api.posts, text) RETURNS text AS $$
       <td class="px-6 py-4 text-slate-400 text-sm tabular-nums">%3$s</td>
       <td class="px-6 py-4 text-right">
         <a href="/rpc/posts?_id=%1$s" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">View →</a>
+        <a href="/rpc/posts_edit?_id=%1$s" class="ml-4 text-slate-400 hover:text-slate-600 text-sm font-medium">Edit</a>
       </td>
     </tr>
   $html$,
