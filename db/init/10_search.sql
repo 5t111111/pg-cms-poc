@@ -32,7 +32,7 @@ BEGIN
         </a>
       $row$,
       r.id,
-      api.sanitize_html(r.title),
+      r.title_hl,
       r.snippet,
       to_char(r.created_at, 'YYYY/MM/DD'),
       COALESCE(api.sanitize_html(r.username), '—')
@@ -48,9 +48,14 @@ BEGIN
   ) INTO v_results
   FROM (
     SELECT
-      p.id, p.title, p.created_at,
+      p.id, p.created_at,
       u.username,
       ts_rank(p.search_vector, v_tsq) + similarity(p.title, v_query) * 0.3 AS rank,
+      REPLACE(REPLACE(
+        ts_headline('english', p.title, v_tsq,
+          'StartSel=##S##, StopSel=##E##, HighlightAll=true, MaxWords=50, MinWords=1'),
+        '##S##', '<mark class="bg-amber-100 text-amber-900 font-medium px-0.5 rounded">'),
+        '##E##', '</mark>') AS title_hl,
       CASE
         WHEN length(COALESCE(p.content, '')) <= 200
         THEN
