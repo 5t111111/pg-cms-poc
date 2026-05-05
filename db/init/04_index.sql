@@ -4,14 +4,12 @@ $$ language sql;
 
 CREATE OR REPLACE FUNCTION api.html_note(api.notes) RETURNS text AS $$
   SELECT FORMAT($html$
-    <div class="bg-white rounded-lg shadow p-4">
-      <h5 class="font-semibold text-gray-800 mb-2">%2$s</h5>
-      <p class="text-gray-600 text-sm truncate">%3$s</p>
+    <div class="bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow">
+      <a href="/rpc/note?_id=%1$s" class="font-semibold text-gray-800 hover:text-blue-600">%2$s</a>
     </div>
   $html$,
   $1.id,
-  api.sanitize_html($1.title),
-  api.sanitize_html($1.content)
+  api.sanitize_html($1.title)
   );
 $$ language sql stable;
 
