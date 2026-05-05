@@ -51,6 +51,10 @@ BEGIN
           class="flex items-center px-3 py-2 rounded-md text-slate-400 hover:bg-slate-800 hover:text-white text-sm font-medium transition-colors">
           Posts
         </a>
+        <a href="/rpc/posts_search"
+          class="flex items-center px-3 py-2 rounded-md text-slate-400 hover:bg-slate-800 hover:text-white text-sm font-medium transition-colors">
+          Search
+        </a>
         <a href="/rpc/posts_new"
           class="flex items-center px-3 py-2 rounded-md text-slate-400 hover:bg-slate-800 hover:text-white text-sm font-medium transition-colors">
           New Post

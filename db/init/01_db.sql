@@ -25,6 +25,16 @@ CREATE UNLOGGED TABLE IF NOT EXISTS api.sessions (
 
 ALTER TABLE api.posts ADD COLUMN IF NOT EXISTS user_id INT REFERENCES api.users(id);
 
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+ALTER TABLE api.posts ADD COLUMN IF NOT EXISTS search_vector tsvector
+  GENERATED ALWAYS AS (
+    to_tsvector('english', title || ' ' || COALESCE(content, ''))
+  ) STORED;
+
+CREATE INDEX IF NOT EXISTS posts_search_vector_idx ON api.posts USING GIN(search_vector);
+CREATE INDEX IF NOT EXISTS posts_title_trgm_idx    ON api.posts USING GIN(title gin_trgm_ops);
+
 INSERT INTO api.users (username, password_hash)
 SELECT 'admin', crypt('admin' || COALESCE(current_setting('app.secret', true), ''), gen_salt('bf', 10))
 WHERE NOT EXISTS (SELECT 1 FROM api.users WHERE username = 'admin');
