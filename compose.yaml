@@ -3,6 +3,7 @@ services:
     image: postgres:18
     environment:
       POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: pg_cms_admin
     volumes:
       - ./db/init:/docker-entrypoint-initdb.d
       - db_data:/var/lib/postgresql
@@ -18,7 +19,7 @@ services:
   postgrest:
     image: postgrest/postgrest:latest
     environment:
-      PGRST_DB_URI: postgres://auth_user:auth_user_password@db:5432/postgres
+      PGRST_DB_URI: postgres://auth_user:auth_user_password@db:5432/pg_cms_admin
       PGRST_DB_SCHEMA: api
       PGRST_DB_ANON_ROLE: auth_user
       PGRST_SERVER_PORT: "8000"
