@@ -1,5 +1,7 @@
 CREATE OR REPLACE FUNCTION api.note(_id int) RETURNS "text/html" AS $$
-  SELECT COALESCE(
+BEGIN
+  IF NOT api.require_auth() THEN RETURN ''; END IF;
+  RETURN COALESCE(
     (SELECT api.layout(
       n.title,
       FORMAT($body$
@@ -18,4 +20,5 @@ CREATE OR REPLACE FUNCTION api.note(_id int) RETURNS "text/html" AS $$
     FROM api.notes n WHERE n.id = _id),
     api.layout('Not Found', '<p class="text-gray-500">Note not found.</p>')
   );
-$$ language sql;
+END;
+$$ LANGUAGE plpgsql;

@@ -6,6 +6,32 @@ BEGIN
 END
 $$;
 
+-- Get session token from cookie
+CREATE OR REPLACE FUNCTION api.session_token() RETURNS text AS $$
+  SELECT NULLIF(current_setting('request.cookies', true), '')::jsonb->>'session';
+$$ LANGUAGE sql STABLE;
+
+-- Check if the current request has a valid session
+CREATE OR REPLACE FUNCTION api.is_authenticated() RETURNS boolean AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM api.sessions
+    WHERE key = api.session_token()
+      AND expires_at > NOW()
+  );
+$$ LANGUAGE sql STABLE;
+
+-- Guard function: sets 302 redirect to login page if not authenticated
+CREATE OR REPLACE FUNCTION api.require_auth() RETURNS boolean AS $$
+BEGIN
+  IF NOT api.is_authenticated() THEN
+    PERFORM set_config('response.headers', '[{"Location": "/rpc/login_page"}]', true);
+    PERFORM set_config('response.status', '302', true);
+    RETURN false;
+  END IF;
+  RETURN true;
+END;
+$$ LANGUAGE plpgsql;
+
 CREATE OR REPLACE FUNCTION api.layout(_title text, _body text) RETURNS "text/html" AS $$
   SELECT FORMAT($html$
     <!DOCTYPE html>
@@ -20,13 +46,23 @@ CREATE OR REPLACE FUNCTION api.layout(_title text, _body text) RETURNS "text/htm
     <body class="bg-gray-100 min-h-screen" hx-headers='{"Accept": "text/html"}'>
       <nav class="bg-gray-900 text-white px-6 py-4 flex items-center gap-6">
         <a href="/rpc/index" class="font-bold text-lg">Note App</a>
-        <a href="/rpc/index" class="hover:text-gray-300">Notes</a>
-        <a href="/rpc/new" class="hover:text-gray-300">Create Note</a>
+        %3$s
       </nav>
       <main class="max-w-5xl mx-auto px-6 py-8">
         %2$s
       </main>
     </body>
     </html>
-  $html$, _title, _body)
-$$ language sql stable;
+  $html$,
+  _title,
+  _body,
+  CASE WHEN api.is_authenticated() THEN $nav$
+    <a href="/rpc/index" class="hover:text-gray-300">Notes</a>
+    <a href="/rpc/new" class="hover:text-gray-300">Create Note</a>
+    <button hx-post="/rpc/logout"
+      class="ml-auto bg-transparent border-0 text-white text-sm cursor-pointer hover:text-gray-300 p-0">
+      Logout
+    </button>
+  $nav$ ELSE '' END
+  )
+$$ LANGUAGE sql STABLE;

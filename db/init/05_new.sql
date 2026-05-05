@@ -1,17 +1,20 @@
 CREATE OR REPLACE FUNCTION api.add_note(_title text, _content text) RETURNS "text/html" AS $$
-  BEGIN
-    INSERT INTO api.notes(title, content) VALUES (_title, _content);
-    PERFORM set_config('response.headers', '[{"HX-Redirect": "/rpc/index"}]', true);
-    RETURN '';
-  EXCEPTION
-    WHEN others THEN
-      RAISE NOTICE 'An error occurred: %', SQLERRM;
-      RETURN 'An error occurred.' AS result;
-  END;
+BEGIN
+  IF NOT api.require_auth() THEN RETURN ''; END IF;
+  INSERT INTO api.notes(title, content) VALUES (_title, _content);
+  PERFORM set_config('response.headers', '[{"HX-Redirect": "/rpc/index"}]', true);
+  RETURN '';
+EXCEPTION
+  WHEN others THEN
+    RAISE NOTICE 'An error occurred: %', SQLERRM;
+    RETURN 'An error occurred.';
+END;
 $$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION api.new() RETURNS "text/html" AS $$
-  SELECT api.layout('Create Note', $body$
+BEGIN
+  IF NOT api.require_auth() THEN RETURN ''; END IF;
+  RETURN api.layout('Create Note', $body$
     <div class="max-w-lg">
       <h2 class="text-2xl font-bold text-gray-800 mb-6">Create a New Note</h2>
       <form hx-post="/rpc/add_note" hx-trigger="submit" hx-on="htmx:afterRequest: this.reset()" hx-target="#response-area"
@@ -34,4 +37,5 @@ CREATE OR REPLACE FUNCTION api.new() RETURNS "text/html" AS $$
       </form>
     </div>
   $body$);
-$$ language sql;
+END;
+$$ LANGUAGE plpgsql;

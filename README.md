@@ -11,11 +11,21 @@ PostgreSQL + PostgREST によるシンプルな CMS の PoC プロジェクト�
 
 DB の初期化 SQL は `db/init/` に格納されており、ボリュームが空の初回起動時に自動実行されます。
 
+## セットアップ
+
+```bash
+cp .env.example .env
+```
+
+必要に応じて `.env` の `APP_SECRET` を変更してください。この値はパスワードハッシュのペッパーとして使われるため、**初回起動前に設定する**必要があります。
+
 ## 起動
 
 ```bash
 docker compose up
 ```
+
+起動後、`http://localhost:8000/rpc/login_page` にアクセスしてください。デフォルトの認証情報は `admin` / `admin` です。
 
 ## 動作確認
 

@@ -24,8 +24,11 @@ CREATE OR REPLACE FUNCTION api.html_all_notes() RETURNS text AS $$
 $$ language sql;
 
 CREATE OR REPLACE FUNCTION api.index() RETURNS "text/html" AS $$
-  SELECT api.layout('Notes',
+BEGIN
+  IF NOT api.require_auth() THEN RETURN ''; END IF;
+  RETURN api.layout('Notes',
     '<h2 class="text-2xl font-bold text-gray-800 mb-6">Notes</h2>'
     || api.html_all_notes()
   );
-$$ language sql;
+END;
+$$ LANGUAGE plpgsql;
