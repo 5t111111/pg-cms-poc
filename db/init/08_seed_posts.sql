@@ -1,5 +1,10 @@
-INSERT INTO api.posts (title, content, user_id)
-SELECT v.title, v.content, (SELECT id FROM api.users WHERE username = 'admin')
+INSERT INTO api.posts (title, content, user_id, created_at)
+SELECT
+  v.title,
+  v.content,
+  (SELECT id FROM api.users WHERE username = 'admin'),
+  NOW() - (ROW_NUMBER() OVER () - 1) * INTERVAL '3 days'
+    - ((ROW_NUMBER() OVER () * 5) % 23) * INTERVAL '1 hour'
 FROM (VALUES
   ('Getting Started with PostgreSQL', 'PostgreSQL is a powerful open-source relational database system with over 35 years of active development. It supports advanced data types, full-text search, and extensibility. Start with creating tables, inserting data, and writing basic SELECT queries to get comfortable with the fundamentals.'),
   ('Building APIs with PostgREST', 'PostgREST automatically turns your PostgreSQL schema into a fully RESTful API. Functions, views, and tables are exposed as HTTP endpoints without writing any backend code. It is an elegant way to ship a data-driven application quickly.'),
@@ -103,3 +108,4 @@ FROM (VALUES
   ('Implementing a Preview Mode', 'Preview mode lets editors see draft content exactly as it will appear to readers before publishing. Serve preview via a secret token in a cookie so only authorized users see unpublished content while the public URL remains clean.')
 ) AS v(title, content)
 WHERE NOT EXISTS (SELECT 1 FROM api.posts WHERE api.posts.title = v.title);
+
