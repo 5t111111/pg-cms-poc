@@ -1,26 +1,30 @@
 -- Login page (GET /rpc/login, no args)
 CREATE OR REPLACE FUNCTION api.login() RETURNS "text/html" AS $$
   SELECT api.layout('Login', $body$
-    <div class="max-w-sm mx-auto">
-      <h2 class="text-2xl font-bold text-gray-800 mb-6">Login</h2>
-      <form hx-post="/rpc/login" hx-target="#error-area"
-        class="bg-white rounded-lg shadow p-6 flex flex-col gap-4">
-        <p class="text-red-600 text-sm min-h-5" id="error-area"></p>
-        <div class="flex flex-col gap-1">
-          <label for="username" class="text-sm font-medium text-gray-700">Username</label>
-          <input type="text" id="username" name="_username" required autofocus
-            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-        </div>
-        <div class="flex flex-col gap-1">
-          <label for="password" class="text-sm font-medium text-gray-700">Password</label>
-          <input type="password" id="password" name="_password" required
-            class="border border-gray-300 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-        </div>
-        <button type="submit"
-          class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm font-medium">
-          Login
-        </button>
-      </form>
+    <div class="w-full max-w-sm">
+      <div class="mb-8 text-center">
+        <h1 class="text-2xl font-bold text-white mb-1">PG CMS PoC</h1>
+        <p class="text-slate-400 text-sm">Sign in to your account</p>
+      </div>
+      <div class="bg-white rounded-xl shadow-2xl p-8">
+        <form hx-post="/rpc/login" hx-target="#error-area" class="flex flex-col gap-5">
+          <p class="text-red-600 text-sm min-h-5 -mb-1" id="error-area"></p>
+          <div class="flex flex-col gap-1.5">
+            <label for="username" class="text-sm font-medium text-slate-700">Username</label>
+            <input type="text" id="username" name="_username" required autofocus
+              class="border border-slate-300 rounded-md px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="password" class="text-sm font-medium text-slate-700">Password</label>
+            <input type="password" id="password" name="_password" required
+              class="border border-slate-300 rounded-md px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
+          </div>
+          <button type="submit"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold px-4 py-2.5 rounded-md transition-colors mt-1">
+            Sign in
+          </button>
+        </form>
+      </div>
     </div>
   $body$);
 $$ LANGUAGE sql;

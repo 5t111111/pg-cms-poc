@@ -6,21 +6,31 @@ BEGIN
       p.title,
       FORMAT($body$
         <div class="mb-6">
-          <a href="/rpc/posts" class="text-blue-600 hover:underline text-sm">← Back to Posts</a>
+          <a href="/rpc/posts" class="text-sm text-slate-500 hover:text-slate-700 transition-colors">← Back to Posts</a>
         </div>
-        <h2 class="text-2xl font-bold text-gray-800 mb-1">%1$s</h2>
-        <p class="text-gray-400 text-xs mb-4">%3$s</p>
-        <div class="bg-white rounded-lg shadow p-6">
-          <p class="text-gray-700 whitespace-pre-wrap">%2$s</p>
-        </div>
+        <article class="max-w-2xl">
+          <header class="mb-6">
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">%1$s</h1>
+            <p class="text-slate-400 text-sm">Published %2$s</p>
+          </header>
+          <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
+            <div class="prose prose-slate max-w-none text-slate-700 whitespace-pre-wrap leading-relaxed">%3$s</div>
+          </div>
+        </article>
       $body$,
       api.sanitize_html(p.title),
-      api.sanitize_html(COALESCE(p.content, '')),
-      to_char(p.created_at, 'YYYY/MM/DD HH24:MI')
+      to_char(p.created_at, 'YYYY/MM/DD HH24:MI'),
+      api.sanitize_html(COALESCE(p.content, ''))
       )
     )
     FROM api.posts p WHERE p.id = _id),
-    api.layout('Not Found', '<p class="text-gray-500">Post not found.</p>')
+    api.layout('Not Found', $body$
+      <div class="flex flex-col items-center justify-center py-24 text-center">
+        <p class="text-6xl font-bold text-slate-200 mb-4">404</p>
+        <p class="text-slate-500 mb-6">Post not found.</p>
+        <a href="/rpc/posts" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">← Back to Posts</a>
+      </div>
+    $body$)
   );
 END;
 $$ LANGUAGE plpgsql;

@@ -4,10 +4,15 @@ $$ language sql;
 
 CREATE OR REPLACE FUNCTION api.html_post(api.posts) RETURNS text AS $$
   SELECT FORMAT($html$
-    <div class="bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow">
-      <a href="/rpc/posts?_id=%1$s" class="font-semibold text-gray-800 hover:text-blue-600">%2$s</a>
-      <p class="text-gray-400 text-xs mt-1">%3$s</p>
-    </div>
+    <tr class="hover:bg-slate-50 transition-colors">
+      <td class="px-6 py-4">
+        <a href="/rpc/posts?_id=%1$s" class="font-medium text-slate-800 hover:text-indigo-600 transition-colors">%2$s</a>
+      </td>
+      <td class="px-6 py-4 text-slate-400 text-sm tabular-nums">%3$s</td>
+      <td class="px-6 py-4 text-right">
+        <a href="/rpc/posts?_id=%1$s" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">View →</a>
+      </td>
+    </tr>
   $html$,
   $1.id,
   api.sanitize_html($1.title),
@@ -17,10 +22,8 @@ $$ language sql stable;
 
 CREATE OR REPLACE FUNCTION api.html_all_posts() RETURNS text AS $$
   SELECT COALESCE(
-    '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">'
-      || string_agg(api.html_post(p), '' ORDER BY p.id) ||
-    '</div>',
-    '<p class="text-gray-500">No posts.</p>'
+    string_agg(api.html_post(p), '' ORDER BY p.id DESC),
+    '<tr><td colspan="3" class="px-6 py-12 text-center text-slate-400">No posts yet.</td></tr>'
   )
   FROM api.posts p;
 $$ language sql;
@@ -28,9 +31,33 @@ $$ language sql;
 CREATE OR REPLACE FUNCTION api.posts() RETURNS "text/html" AS $$
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;
-  RETURN api.layout('Posts',
-    '<h2 class="text-2xl font-bold text-gray-800 mb-6">Posts</h2>'
-    || api.html_all_posts()
-  );
+  RETURN api.layout('Posts', $body$
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <h1 class="text-2xl font-bold text-slate-800">Posts</h1>
+        <p class="text-slate-500 text-sm mt-1">Manage your published content</p>
+      </div>
+      <a href="/rpc/posts_new"
+        class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-4 py-2 rounded-md transition-colors">
+        + New Post
+      </a>
+    </div>
+    <div class="bg-white rounded-lg shadow-sm border border-slate-200 overflow-hidden">
+      <table class="w-full text-left">
+        <thead>
+          <tr class="border-b border-slate-200 bg-slate-50">
+            <th class="px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Title</th>
+            <th class="px-6 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">Published</th>
+            <th class="px-6 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+  $body$
+  || api.html_all_posts()
+  || $body2$
+        </tbody>
+      </table>
+    </div>
+  $body2$);
 END;
 $$ LANGUAGE plpgsql;

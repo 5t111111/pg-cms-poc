@@ -6,12 +6,10 @@ BEGIN
 END
 $$;
 
--- Get session token from cookie
 CREATE OR REPLACE FUNCTION api.session_token() RETURNS text AS $$
   SELECT NULLIF(current_setting('request.cookies', true), '')::jsonb->>'session';
 $$ LANGUAGE sql STABLE;
 
--- Check if the current request has a valid session
 CREATE OR REPLACE FUNCTION api.is_authenticated() RETURNS boolean AS $$
   SELECT EXISTS (
     SELECT 1 FROM api.sessions
@@ -20,7 +18,6 @@ CREATE OR REPLACE FUNCTION api.is_authenticated() RETURNS boolean AS $$
   );
 $$ LANGUAGE sql STABLE;
 
--- Guard function: sets 302 redirect to login page if not authenticated
 CREATE OR REPLACE FUNCTION api.require_auth() RETURNS boolean AS $$
 BEGIN
   IF NOT api.is_authenticated() THEN
@@ -33,36 +30,60 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE OR REPLACE FUNCTION api.layout(_title text, _body text) RETURNS "text/html" AS $$
-  SELECT FORMAT($html$
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>%1$s - PG CMS PoC</title>
-      <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-      <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js" integrity="sha384-H5SrcfygHmAuTDZphMHqBJLc3FhssKjG7w/CeCpFReSfwBWDTKpkzPP8c+cLsK+V" crossorigin="anonymous"></script>
-    </head>
-    <body class="bg-gray-100 min-h-screen" hx-headers='{"Accept": "text/html"}'>
-      <nav class="bg-gray-900 text-white px-6 py-4 flex items-center gap-6">
-        <a href="/rpc/posts" class="font-bold text-lg">PG CMS PoC</a>
-        %3$s
+DECLARE
+  v_sidebar text;
+  v_shell   text;
+BEGIN
+  v_sidebar := $sidebar$
+    <aside class="fixed inset-y-0 left-0 w-56 bg-slate-900 flex flex-col">
+      <div class="flex items-center px-5 h-14 border-b border-slate-700/60">
+        <span class="text-white font-bold tracking-tight">PG CMS PoC</span>
+      </div>
+      <nav class="flex-1 px-2 py-4 space-y-0.5 overflow-y-auto">
+        <a href="/rpc/posts"
+          class="flex items-center px-3 py-2 rounded-md text-slate-400 hover:bg-slate-800 hover:text-white text-sm font-medium transition-colors">
+          Posts
+        </a>
+        <a href="/rpc/posts_new"
+          class="flex items-center px-3 py-2 rounded-md text-slate-400 hover:bg-slate-800 hover:text-white text-sm font-medium transition-colors">
+          New Post
+        </a>
       </nav>
-      <main class="max-w-5xl mx-auto px-6 py-8">
-        %2$s
-      </main>
-    </body>
-    </html>
-  $html$,
-  _title,
-  _body,
-  CASE WHEN api.is_authenticated() THEN $nav$
-    <a href="/rpc/posts" class="hover:text-gray-300">Posts</a>
-    <a href="/rpc/posts_new" class="hover:text-gray-300">Create Post</a>
-    <button hx-post="/rpc/logout"
-      class="ml-auto bg-transparent border-0 text-white text-sm cursor-pointer hover:text-gray-300 p-0">
-      Logout
-    </button>
-  $nav$ ELSE '' END
-  )
-$$ LANGUAGE sql STABLE;
+      <div class="px-2 py-3 border-t border-slate-700/60">
+        <button hx-post="/rpc/logout"
+          class="w-full flex items-center px-3 py-2 rounded-md text-slate-500 hover:bg-slate-800 hover:text-slate-300 text-sm font-medium transition-colors bg-transparent border-0 cursor-pointer text-left">
+          Sign out
+        </button>
+      </div>
+    </aside>
+  $sidebar$;
+
+  IF api.is_authenticated() THEN
+    v_shell :=
+      '<div class="flex min-h-screen bg-gray-50">'
+      || v_sidebar
+      || '<div class="ml-56 flex-1"><main class="p-8 max-w-5xl">'
+      || _body
+      || '</main></div></div>';
+  ELSE
+    v_shell :=
+      '<div class="min-h-screen bg-slate-900 flex items-center justify-center p-6">'
+      || _body
+      || '</div>';
+  END IF;
+
+  RETURN FORMAT($html$<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>%1$s - PG CMS PoC</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js" integrity="sha384-H5SrcfygHmAuTDZphMHqBJLc3FhssKjG7w/CeCpFReSfwBWDTKpkzPP8c+cLsK+V" crossorigin="anonymous"></script>
+</head>
+<body class="antialiased" hx-boost="true" hx-headers='{"Accept": "text/html"}'>
+%2$s
+</body>
+</html>$html$, _title, v_shell);
+END;
+$$ LANGUAGE plpgsql STABLE;
