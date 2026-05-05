@@ -14,8 +14,8 @@ CREATE OR REPLACE FUNCTION api.layout(_title text, _body text) RETURNS "text/htm
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
       <title>%1$s - Note App</title>
-      <script src="https://cdn.tailwindcss.com"></script>
-      <script src="https://unpkg.com/htmx.org"></script>
+      <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+      <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js" integrity="sha384-H5SrcfygHmAuTDZphMHqBJLc3FhssKjG7w/CeCpFReSfwBWDTKpkzPP8c+cLsK+V" crossorigin="anonymous"></script>
     </head>
     <body class="bg-gray-100 min-h-screen" hx-headers='{"Accept": "text/html"}'>
       <nav class="bg-gray-900 text-white px-6 py-4 flex items-center gap-6">
