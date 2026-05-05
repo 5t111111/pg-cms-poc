@@ -1,16 +1,4 @@
-CREATE OR REPLACE FUNCTION api.add_post(_title text, _content text) RETURNS "text/html" AS $$
-BEGIN
-  IF NOT api.require_auth() THEN RETURN ''; END IF;
-  INSERT INTO api.posts(title, content, user_id) VALUES (_title, _content, api.current_user_id());
-  PERFORM set_config('response.headers', '[{"HX-Redirect": "/rpc/posts"}]', true);
-  RETURN '';
-EXCEPTION
-  WHEN others THEN
-    RAISE NOTICE 'An error occurred: %', SQLERRM;
-    RETURN 'An error occurred.';
-END;
-$$ LANGUAGE plpgsql;
-
+-- New post form (GET /rpc/posts_new)
 CREATE OR REPLACE FUNCTION api.posts_new() RETURNS "text/html" AS $$
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;
@@ -42,7 +30,7 @@ BEGIN
                 class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-md transition-colors">
                 Publish Post
               </button>
-              <a href="/rpc/posts"
+              <a href="/rpc/posts" hx-target="body"
                 class="bg-white hover:bg-slate-50 text-slate-600 text-sm font-medium px-5 py-2 rounded-md border border-slate-300 transition-colors">
                 Cancel
               </a>
@@ -52,5 +40,19 @@ BEGIN
       </div>
     </div>
   $body$);
+END;
+$$ LANGUAGE plpgsql;
+
+-- Create post action (POST /rpc/add_post)
+CREATE OR REPLACE FUNCTION api.add_post(_title text, _content text) RETURNS "text/html" AS $$
+BEGIN
+  IF NOT api.require_auth() THEN RETURN ''; END IF;
+  INSERT INTO api.posts(title, content, user_id) VALUES (_title, _content, api.current_user_id());
+  PERFORM set_config('response.headers', '[{"HX-Redirect": "/rpc/posts"}]', true);
+  RETURN '';
+EXCEPTION
+  WHEN others THEN
+    RAISE NOTICE 'An error occurred: %', SQLERRM;
+    RETURN 'An error occurred.';
 END;
 $$ LANGUAGE plpgsql;

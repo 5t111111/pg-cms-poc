@@ -1,3 +1,7 @@
+INSERT INTO api.users (username, password_hash)
+SELECT 'admin', crypt('admin' || COALESCE(current_setting('app.secret', true), ''), gen_salt('bf', 10))
+WHERE NOT EXISTS (SELECT 1 FROM api.users WHERE username = 'admin');
+
 INSERT INTO api.posts (title, content, user_id, created_at)
 SELECT
   v.title,
@@ -108,4 +112,3 @@ FROM (VALUES
   ('Implementing a Preview Mode', 'Preview mode lets editors see draft content exactly as it will appear to readers before publishing. Serve preview via a secret token in a cookie so only authorized users see unpublished content while the public URL remains clean.')
 ) AS v(title, content)
 WHERE NOT EXISTS (SELECT 1 FROM api.posts WHERE api.posts.title = v.title);
-

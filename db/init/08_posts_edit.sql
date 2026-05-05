@@ -1,17 +1,4 @@
-CREATE OR REPLACE FUNCTION api.update_post(_id int, _title text, _content text) RETURNS "text/html" AS $$
-BEGIN
-  IF NOT api.require_auth() THEN RETURN ''; END IF;
-  UPDATE api.posts SET title = _title, content = _content WHERE id = _id;
-  PERFORM set_config('response.headers',
-    '[{"HX-Redirect": "/rpc/posts?_id=' || _id || '"}]', true);
-  RETURN '';
-EXCEPTION
-  WHEN others THEN
-    RAISE NOTICE 'An error occurred: %', SQLERRM;
-    RETURN 'An error occurred.';
-END;
-$$ LANGUAGE plpgsql;
-
+-- Edit post form (GET /rpc/posts_edit?_id=N)
 CREATE OR REPLACE FUNCTION api.posts_edit(_id int) RETURNS "text/html" AS $$
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;
@@ -46,7 +33,7 @@ BEGIN
                   class="bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium px-5 py-2 rounded-md transition-colors">
                   Save Changes
                 </button>
-                <a href="/rpc/posts?_id=%1$s"
+                <a href="/rpc/posts?_id=%1$s" hx-target="body"
                   class="bg-white hover:bg-slate-50 text-slate-600 text-sm font-medium px-5 py-2 rounded-md border border-slate-300 transition-colors">
                   Cancel
                 </a>
@@ -69,5 +56,20 @@ BEGIN
       </div>
     $body$)
   );
+END;
+$$ LANGUAGE plpgsql;
+
+-- Update post action (POST /rpc/update_post)
+CREATE OR REPLACE FUNCTION api.update_post(_id int, _title text, _content text) RETURNS "text/html" AS $$
+BEGIN
+  IF NOT api.require_auth() THEN RETURN ''; END IF;
+  UPDATE api.posts SET title = _title, content = _content WHERE id = _id;
+  PERFORM set_config('response.headers',
+    '[{"HX-Redirect": "/rpc/posts?_id=' || _id || '"}]', true);
+  RETURN '';
+EXCEPTION
+  WHEN others THEN
+    RAISE NOTICE 'An error occurred: %', SQLERRM;
+    RETURN 'An error occurred.';
 END;
 $$ LANGUAGE plpgsql;

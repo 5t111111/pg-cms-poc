@@ -1,3 +1,4 @@
+-- Post detail page (GET /rpc/posts?_id=N)
 CREATE OR REPLACE FUNCTION api.posts(_id int) RETURNS "text/html" AS $$
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;
@@ -11,14 +12,15 @@ BEGIN
         </div>
         <article>
           <header class="mb-6">
-            <h1 class="text-3xl font-bold text-slate-800 mb-2">%1$s</h1>
-            <p class="text-slate-400 text-sm">By <span class="font-medium text-slate-500">%2$s</span> &middot; %3$s</p>
+            <h1 class="text-3xl font-bold text-slate-800 mb-2">%2$s</h1>
+            <p class="text-slate-400 text-sm">By <span class="font-medium text-slate-500">%3$s</span> &middot; %4$s</p>
           </header>
           <div class="bg-white rounded-lg shadow-sm border border-slate-200 p-6">
-            <div class="text-slate-700 whitespace-pre-wrap leading-relaxed">%4$s</div>
+            <div class="text-slate-700 whitespace-pre-wrap leading-relaxed">%5$s</div>
           </div>
         </article>
       $body$,
+      p.id,
       api.sanitize_html(p.title),
       COALESCE(api.sanitize_html(u.username), '—'),
       to_char(p.created_at, 'YYYY/MM/DD HH24:MI'),

@@ -1,7 +1,3 @@
-CREATE OR REPLACE FUNCTION api.sanitize_html(text) RETURNS text AS $$
-  SELECT REPLACE(REPLACE(REPLACE(REPLACE(REPLACE($1, '&', '&amp;'), '"', '&quot;'),'>', '&gt;'),'<', '&lt;'), '''', '&apos;')
-$$ language sql;
-
 CREATE OR REPLACE FUNCTION api.html_post(api.posts, text) RETURNS text AS $$
   SELECT FORMAT($html$
     <tr class="hover:bg-slate-50 transition-colors">
@@ -21,7 +17,7 @@ CREATE OR REPLACE FUNCTION api.html_post(api.posts, text) RETURNS text AS $$
   to_char($1.created_at, 'YYYY/MM/DD HH24:MI'),
   COALESCE(api.sanitize_html($2), '<span class="text-slate-300">—</span>')
   );
-$$ language sql stable;
+$$ LANGUAGE sql STABLE;
 
 CREATE OR REPLACE FUNCTION api.html_posts_pagination(_page int, _total int, _total_pages int) RETURNS text AS $$
 DECLARE
@@ -122,6 +118,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+-- Posts list page (GET /rpc/posts)
 CREATE OR REPLACE FUNCTION api.posts() RETURNS "text/html" AS $$
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;
@@ -140,7 +137,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Pagination fragment endpoint (GET /rpc/posts_page?_page=N)
+-- Pagination fragment (GET /rpc/posts_page?_page=N)
 CREATE OR REPLACE FUNCTION api.posts_page(_page int DEFAULT 1) RETURNS "text/html" AS $$
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;

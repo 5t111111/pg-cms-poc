@@ -1,4 +1,4 @@
--- Login page (GET /rpc/login, no args)
+-- Login page (GET /rpc/login)
 CREATE OR REPLACE FUNCTION api.login() RETURNS "text/html" AS $$
   SELECT api.layout('Login', $body$
     <div class="w-full max-w-sm">
@@ -29,7 +29,7 @@ CREATE OR REPLACE FUNCTION api.login() RETURNS "text/html" AS $$
   $body$);
 $$ LANGUAGE sql;
 
--- Login action (POST /rpc/login, with args)
+-- Login action (POST /rpc/login)
 CREATE OR REPLACE FUNCTION api.login(_username text, _password text) RETURNS "text/html" AS $$
 DECLARE
   v_user_id int;
@@ -56,7 +56,7 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
--- Logout action: deletes session and clears cookie
+-- Logout action (POST /rpc/logout)
 CREATE OR REPLACE FUNCTION api.logout() RETURNS "text/html" AS $$
 BEGIN
   DELETE FROM api.sessions WHERE key = api.session_token();
