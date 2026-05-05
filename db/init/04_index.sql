@@ -6,10 +6,12 @@ CREATE OR REPLACE FUNCTION api.html_note(api.notes) RETURNS text AS $$
   SELECT FORMAT($html$
     <div class="bg-white rounded-lg shadow p-4 hover:shadow-md transition-shadow">
       <a href="/rpc/note?_id=%1$s" class="font-semibold text-gray-800 hover:text-blue-600">%2$s</a>
+      <p class="text-gray-400 text-xs mt-1">%3$s</p>
     </div>
   $html$,
   $1.id,
-  api.sanitize_html($1.title)
+  api.sanitize_html($1.title),
+  to_char($1.created_at, 'YYYY/MM/DD HH24:MI')
   );
 $$ language sql stable;
 
