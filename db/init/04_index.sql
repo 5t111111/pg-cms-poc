@@ -1,11 +1,3 @@
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'text/html') THEN
-    CREATE DOMAIN "text/html" AS TEXT;
-  END IF;
-END
-$$;
-
 CREATE OR REPLACE FUNCTION api.sanitize_html(text) RETURNS text AS $$
   SELECT REPLACE(REPLACE(REPLACE(REPLACE(REPLACE($1, '&', '&amp;'), '"', '&quot;'),'>', '&gt;'),'<', '&lt;'), '''', '&apos;')
 $$ language sql;
@@ -34,30 +26,8 @@ CREATE OR REPLACE FUNCTION api.html_all_notes() RETURNS text AS $$
 $$ language sql;
 
 CREATE OR REPLACE FUNCTION api.index() RETURNS "text/html" AS $$
-  SELECT $html$
-    <!DOCTYPE html>
-    <html lang="en">
-    <head>
-      <meta charset="UTF-8">
-      <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <title>Note Taking App</title>
-      <script src="https://cdn.tailwindcss.com"></script>
-    </head>
-
-    <body class="bg-gray-100 min-h-screen">
-      <nav class="bg-gray-900 text-white px-6 py-4 flex items-center gap-6">
-        <a href="/rpc/index" class="font-bold text-lg">Note App</a>
-        <a href="/rpc/index" class="hover:text-gray-300">Notes</a>
-        <a href="/rpc/new" class="hover:text-gray-300">Create Note</a>
-      </nav>
-
-      <div class="max-w-5xl mx-auto px-6 py-8">
-        <h2 class="text-2xl font-bold text-gray-800 mb-6">Notes</h2>
-        $html$
-          || api.html_all_notes() ||
-        $html$
-      </div>
-    </body>
-    </html>
-  $html$
+  SELECT api.layout('Notes',
+    '<h2 class="text-2xl font-bold text-gray-800 mb-6">Notes</h2>'
+    || api.html_all_notes()
+  );
 $$ language sql;
