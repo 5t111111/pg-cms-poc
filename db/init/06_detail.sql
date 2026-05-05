@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION api.post(_id int) RETURNS "text/html" AS $$
+CREATE OR REPLACE FUNCTION api.posts(_id int) RETURNS "text/html" AS $$
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;
   RETURN COALESCE(
@@ -6,7 +6,7 @@ BEGIN
       p.title,
       FORMAT($body$
         <div class="mb-6">
-          <a href="/rpc/index" class="text-blue-600 hover:underline text-sm">← Back to Posts</a>
+          <a href="/rpc/posts" class="text-blue-600 hover:underline text-sm">← Back to Posts</a>
         </div>
         <h2 class="text-2xl font-bold text-gray-800 mb-1">%1$s</h2>
         <p class="text-gray-400 text-xs mb-4">%3$s</p>

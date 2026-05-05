@@ -2,7 +2,7 @@ CREATE OR REPLACE FUNCTION api.add_post(_title text, _content text) RETURNS "tex
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;
   INSERT INTO api.posts(title, content) VALUES (_title, _content);
-  PERFORM set_config('response.headers', '[{"HX-Redirect": "/rpc/index"}]', true);
+  PERFORM set_config('response.headers', '[{"HX-Redirect": "/rpc/posts"}]', true);
   RETURN '';
 EXCEPTION
   WHEN others THEN
@@ -11,7 +11,7 @@ EXCEPTION
 END;
 $$ LANGUAGE plpgsql;
 
-CREATE OR REPLACE FUNCTION api.new() RETURNS "text/html" AS $$
+CREATE OR REPLACE FUNCTION api.posts_new() RETURNS "text/html" AS $$
 BEGIN
   IF NOT api.require_auth() THEN RETURN ''; END IF;
   RETURN api.layout('Create Post', $body$

@@ -1,5 +1,5 @@
--- Login page
-CREATE OR REPLACE FUNCTION api.login_page() RETURNS "text/html" AS $$
+-- Login page (GET /rpc/login, no args)
+CREATE OR REPLACE FUNCTION api.login() RETURNS "text/html" AS $$
   SELECT api.layout('Login', $body$
     <div class="max-w-sm mx-auto">
       <h2 class="text-2xl font-bold text-gray-800 mb-6">Login</h2>
@@ -25,7 +25,7 @@ CREATE OR REPLACE FUNCTION api.login_page() RETURNS "text/html" AS $$
   $body$);
 $$ LANGUAGE sql;
 
--- Login action: verifies credentials and creates a session
+-- Login action (POST /rpc/login, with args)
 CREATE OR REPLACE FUNCTION api.login(_username text, _password text) RETURNS "text/html" AS $$
 DECLARE
   v_user_id int;
@@ -45,7 +45,7 @@ BEGIN
   VALUES (v_token, jsonb_build_object('user_id', v_user_id), NOW() + INTERVAL '24 hours');
 
   PERFORM set_config('response.headers',
-    '[{"Set-Cookie": "session=' || v_token || '; HttpOnly; Path=/; Max-Age=86400; SameSite=Lax"}, {"HX-Redirect": "/rpc/index"}]',
+    '[{"Set-Cookie": "session=' || v_token || '; HttpOnly; Path=/; Max-Age=86400; SameSite=Lax"}, {"HX-Redirect": "/rpc/posts"}]',
     true);
 
   RETURN '';
@@ -58,7 +58,7 @@ BEGIN
   DELETE FROM api.sessions WHERE key = api.session_token();
 
   PERFORM set_config('response.headers',
-    '[{"Set-Cookie": "session=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax"}, {"HX-Redirect": "/rpc/login_page"}]',
+    '[{"Set-Cookie": "session=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax"}, {"HX-Redirect": "/rpc/login"}]',
     true);
 
   RETURN '';

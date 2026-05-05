@@ -24,7 +24,7 @@ $$ LANGUAGE sql STABLE;
 CREATE OR REPLACE FUNCTION api.require_auth() RETURNS boolean AS $$
 BEGIN
   IF NOT api.is_authenticated() THEN
-    PERFORM set_config('response.headers', '[{"Location": "/rpc/login_page"}]', true);
+    PERFORM set_config('response.headers', '[{"Location": "/rpc/login"}]', true);
     PERFORM set_config('response.status', '302', true);
     RETURN false;
   END IF;
@@ -45,7 +45,7 @@ CREATE OR REPLACE FUNCTION api.layout(_title text, _body text) RETURNS "text/htm
     </head>
     <body class="bg-gray-100 min-h-screen" hx-headers='{"Accept": "text/html"}'>
       <nav class="bg-gray-900 text-white px-6 py-4 flex items-center gap-6">
-        <a href="/rpc/index" class="font-bold text-lg">PG CMS PoC</a>
+        <a href="/rpc/posts" class="font-bold text-lg">PG CMS PoC</a>
         %3$s
       </nav>
       <main class="max-w-5xl mx-auto px-6 py-8">
@@ -57,8 +57,8 @@ CREATE OR REPLACE FUNCTION api.layout(_title text, _body text) RETURNS "text/htm
   _title,
   _body,
   CASE WHEN api.is_authenticated() THEN $nav$
-    <a href="/rpc/index" class="hover:text-gray-300">Notes</a>
-    <a href="/rpc/new" class="hover:text-gray-300">Create Post</a>
+    <a href="/rpc/posts" class="hover:text-gray-300">Posts</a>
+    <a href="/rpc/posts_new" class="hover:text-gray-300">Create Post</a>
     <button hx-post="/rpc/logout"
       class="ml-auto bg-transparent border-0 text-white text-sm cursor-pointer hover:text-gray-300 p-0">
       Logout
