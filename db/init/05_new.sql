@@ -18,7 +18,7 @@ BEGIN
     <div class="mb-8">
       <a href="/rpc/posts" class="text-sm text-slate-500 hover:text-slate-700 transition-colors">← Back to Posts</a>
     </div>
-    <div class="max-w-2xl">
+    <div>
       <div class="mb-6">
         <h1 class="text-2xl font-bold text-slate-800">New Post</h1>
         <p class="text-slate-500 text-sm mt-1">Create and publish a new article</p>

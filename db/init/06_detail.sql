@@ -8,7 +8,7 @@ BEGIN
         <div class="mb-6">
           <a href="/rpc/posts" class="text-sm text-slate-500 hover:text-slate-700 transition-colors">← Back to Posts</a>
         </div>
-        <article class="max-w-2xl">
+        <article>
           <header class="mb-6">
             <h1 class="text-3xl font-bold text-slate-800 mb-2">%1$s</h1>
             <p class="text-slate-400 text-sm">By <span class="font-medium text-slate-500">%2$s</span> &middot; %3$s</p>

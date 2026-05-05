@@ -69,7 +69,7 @@ BEGIN
     v_shell :=
       '<div class="flex min-h-screen bg-gray-50">'
       || v_sidebar
-      || '<div class="ml-56 flex-1"><main class="p-8 max-w-5xl">'
+      || '<div class="ml-56 flex-1"><main class="p-8 max-w-5xl mx-auto">'
       || _body
       || '</main></div></div>';
   ELSE
